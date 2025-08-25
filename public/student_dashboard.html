@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f9; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 800px; margin: auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        h1 { color: #0056b3; }
+        .user-info { margin-bottom: 20px; }
+        .user-info p { margin: 5px 0; }
+        .actions button {
+            background-color: #0056b3;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 10px;
+        }
+        .actions button:hover { background-color: #004494; }
+        #logoutBtn { background-color: #d9534f; }
+        #logoutBtn:hover { background-color: #c9302c; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Welcome, Student!</h1>
+        <div class="user-info">
+            <p><strong>Name:</strong> <span id="studentName"></span></p>
+            <p><strong>Email:</strong> <span id="studentEmail"></span></p>
+            <p><strong>Student ID:</strong> <span id="studentId"></span></p>
+        </div>
+        <div class="actions">
+            <button>View Grades</button>
+            <button>Course Registration</button>
+            <button id="logoutBtn">Logout</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                // Not logged in → send back to login
+                window.location.href = '/login.html';
+                return;
+            }
+
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (!user || user.role !== 'student') {
+                window.location.href = '/login.html';
+                return;
+            }
+
+            document.getElementById('studentName').textContent = user.fullName || 'N/A';
+            document.getElementById('studentEmail').textContent = user.email || 'N/A';
+            document.getElementById('studentId').textContent = user.studentId || 'N/A';
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            // Clear user session/token
+            localStorage.removeItem('user');
+            localStorage.removeItem('token');
+            window.location.href = '/login.html'; // Redirect to login page
+        });
+    </script>
+</body>
+</html>

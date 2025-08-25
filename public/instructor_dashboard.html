@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instructor Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f9; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 800px; margin: auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        h1 { color: #28a745; }
+        .user-info { margin-bottom: 20px; }
+        .user-info p { margin: 5px 0; }
+        .actions button {
+            background-color: #28a745;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 10px;
+        }
+        .actions button:hover { background-color: #218838; }
+        #logoutBtn { background-color: #d9534f; }
+        #logoutBtn:hover { background-color: #c9302c; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Instructor Dashboard</h1>
+        <div class="user-info">
+            <p><strong>Name:</strong> <span id="instructorName"></span></p>
+            <p><strong>Email:</strong> <span id="instructorEmail"></span></p>
+        </div>
+        <div class="actions">
+            <button>Manage Courses</button>
+            <button>View Student Rosters</button>
+            <button id="logoutBtn">Logout</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = JSON.parse(localStorage.getItem('user'));
+            const token = localStorage.getItem('token');
+
+            // Check if user is authenticated and has the correct role
+            if (!user || !token || user.role !== 'instructor') {
+                window.location.href = '/login.html';
+                return;
+            }
+
+            // Populate user info
+            document.getElementById('instructorName').textContent = user.fullName || 'N/A';
+            document.getElementById('instructorEmail').textContent = user.email || 'N/A';
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            // Clear user session/token from browser storage
+            localStorage.removeItem('user');
+            localStorage.removeItem('token');
+            window.location.href = '/login.html'; // Redirect to login page
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student & Staff Portal</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #12182b;
+      --muted: #9aa3b2;
+      --text: #f1f5f9;
+      --primary: #4f46e5; /* indigo-600 */
+      --primary-700: #4338ca;
+      --ring: rgba(79,70,229,0.5);
+      --danger: #ef4444;
+      --success: #22c55e;
+      --shadow: 0 10px 30px rgba(0,0,0,.35), 0 10px 25px rgba(79,70,229,.15);
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Noto Sans", "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--text);
+      background: radial-gradient(1200px 800px at 20% 10%, #101736 0%, transparent 60%),
+                  radial-gradient(1200px 800px at 80% 90%, #0f172a 0%, transparent 60%),
+                  linear-gradient(180deg, #0b1020, #050814);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .container {
+      width: 100%;
+      max-width: 980px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    .header {
+      text-align: center;
+    }
+    .logo {
+      width: 64px; height: 64px; border-radius: 16px;
+      background: linear-gradient(135deg, var(--primary), #06b6d4);
+      display: inline-grid; place-items: center; color: white; font-weight: 800; font-size: 22px;
+      box-shadow: var(--shadow);
+    }
+    .title { margin: 12px 0 6px; font-size: 28px; font-weight: 800; letter-spacing: .2px; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .card {
+      background: color-mix(in oklab, var(--card) 90%, #ffffff 10%);
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card-inner { display: grid; grid-template-columns: 1fr; }
+
+    @media (min-width: 900px) { .card-inner { grid-template-columns: 1.2fr .8fr; } }
+
+    .left-pane {
+      padding: 28px;
+    }
+    .right-pane {
+      background: radial-gradient(600px 300px at 100% 0%, rgba(79,70,229,.14), transparent 70%),
+                  linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,0));
+      border-left: 1px solid rgba(255,255,255,.06);
+      padding: 28px;
+      display: grid; place-content: center; gap: 24px; text-align: center;
+    }
+    .right-pane h3 { margin: 0; font-size: 18px; }
+    .right-pane p { margin: 0; color: var(--muted); }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+    .tab-btn {
+      flex: 1; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.03); color: var(--text); cursor: pointer; font-weight: 600;
+    }
+    .tab-btn.active { background: var(--primary); border-color: var(--primary); }
+
+    form { display: grid; gap: 12px; }
+    .row { display: grid; gap: 12px; grid-template-columns: 1fr; }
+    @media (min-width: 600px) { .row.two { grid-template-columns: repeat(2, 1fr); } }
+
+    label { font-size: 13px; color: var(--muted); }
+    input, select { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.1);
+      background: rgba(2,6,23,.55); color: var(--text);
+      outline: none; transition: box-shadow .2s, border-color .2s;
+    }
+    input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 4px var(--ring); }
+
+    .helper { font-size: 12px; color: var(--muted); margin-top: -4px; }
+    .error { font-size: 12px; color: var(--danger); }
+
+    .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+    .btn { padding: 12px 16px; border-radius: 12px; border: 1px solid transparent; cursor: pointer; font-weight: 700; }
+    .btn.primary { background: var(--primary); color: white; }
+    .btn.primary:hover { background: var(--primary-700); }
+    .btn.ghost { background: transparent; border-color: rgba(255,255,255,.12); color: var(--text); }
+    .btn.link { background: transparent; color: var(--primary); border: none; padding: 0; }
+
+    .role-select { display: grid; gap: 8px; grid-template-columns: repeat(3, 1fr); }
+    .role-item { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; padding: 10px; border: 1px solid rgba(255,255,255,.08); border-radius: 12px; background: rgba(255,255,255,.03); cursor: pointer; }
+    .role-item input { width: 16px; height: 16px; }
+
+    .divider { height: 1px; background: rgba(255,255,255,.08); margin: 12px 0; }
+
+    /* Multi-step registration */
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    .step { height: 8px; border-radius: 999px; background: rgba(255,255,255,.08); position: relative; overflow: hidden; }
+    .step.active::after, .step.done::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--primary), #06b6d4); }
+
+    .hidden { display: none !important; }
+
+    /* Toast */
+    .toast { position: fixed; top: 18px; right: 18px; background: #0b1229; color: var(--text); border: 1px solid rgba(255,255,255,.08); padding: 12px 14px; border-radius: 12px; box-shadow: var(--shadow); opacity: 0; transform: translateY(-8px); transition: all .2s ease; z-index: 50; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Modal */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(2,6,23,.7); display: none; place-items: center; z-index: 60; }
+    .modal { background: var(--card); border: 1px solid rgba(255,255,255,.08); border-radius: 18px; max-width: 520px; width: 92vw; padding: 22px; box-shadow: var(--shadow); }
+    .modal h3 { margin: 0 0 6px; font-size: 22px; }
+    .modal p { margin: 0 0 16px; color: var(--muted); }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; background: rgba(34,197,94,.15); color: #86efac; font-weight: 700; font-size: 12px; border: 1px solid rgba(34,197,94,.25); }
+
+    .note { font-size: 12px; color: var(--muted); }
+    .hint { font-size: 12px; color: #a8ffcf; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="logo" aria-hidden="true">U</div>
+      <div class="title">University Portal</div>
+      <p class="subtitle">Secure access for Students, Instructors & Admins</p>
+    </div>
+
+    <div class="card">
+      <div class="card-inner">
+        <!-- Left: Forms -->
+        <div class="left-pane">
+          <div class="tabs" role="tablist">
+            <button class="tab-btn active" id="tab-login" aria-selected="true">Login</button>
+            <button class="tab-btn" id="tab-register" aria-selected="false">New Student Registration</button>
+          </div>
+
+          <!-- LOGIN FORM -->
+          <form id="loginForm" autocomplete="on" novalidate>
+            <div class="row">
+              <div>
+                <label for="loginId">Username or Email</label>
+                <input type="text" id="loginId" name="identifier" placeholder="e.g. jdoe or jdoe@univ.edu" required />
+              </div>
+              <div>
+                <label for="loginPassword">Password</label>
+                <input type="password" id="loginPassword" name="password" placeholder="Enter your password" required />
+              </div>
+            </div>
+            <div>
+              <label>User Role</label>
+              <div class="role-select" id="roleGroup">
+                <label class="role-item"><input type="radio" name="role" value="student" checked /> Student</label>
+                <label class="role-item"><input type="radio" name="role" value="instructor" /> Instructor</label>
+                <label class="role-item"><input type="radio" name="role" value="admin" /> Admin</label>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn primary" type="submit">Login</button>
+              <button class="btn ghost" type="button" id="toRegister">New Student Registration</button>
+            </div>
+            <div class="helper">By continuing you agree to our acceptable use & privacy policy.</div>
+            <div id="loginError" class="error"></div>
+          </form>
+
+          <!-- REGISTRATION FORM (Multi-step) -->
+          <form id="registerForm" class="hidden" novalidate>
+            <div class="steps" aria-hidden="true">
+              <div class="step" data-step="0"></div>
+              <div class="step" data-step="1"></div>
+              <div class="step" data-step="2"></div>
+              <div class="step" data-step="3"></div>
+            </div>
+
+            <!-- Step 0: Personal Details -->
+            <section class="step-pane" data-step-pane="0">
+              <h3 style="margin:0 0 8px">Personal Details</h3>
+              <p class="helper">Tell us a bit about you.</p>
+              <div class="row two">
+                <div>
+                  <label for="fullName">Full Name</label>
+                  <input id="fullName" name="fullName" placeholder="e.g. Ayesha Khan" required />
+                </div>
+                <div>
+                  <label for="dob">Date of Birth</label>
+                  <input id="dob" name="dob" type="date" required />
+                </div>
+              </div>
+              <div class="row">
+                <div>
+                  <label for="gender">Gender</label>
+                  <select id="gender" name="gender" required>
+                    <option value="" selected disabled>Select gender</option>
+                    <option>Female</option>
+                    <option>Male</option>
+                    <option>Other</option>
+                    <option>Prefer not to say</option>
+                  </select>
+                </div>
+              </div>
+            </section>
+
+            <!-- Step 1: Contact Info -->
+            <section class="step-pane hidden" data-step-pane="1">
+              <h3 style="margin:0 0 8px">Contact Information</h3>
+              <p class="helper">How can we reach you?</p>
+              <div class="row two">
+                <div>
+                  <label for="email">Email Address</label>
+                  <input id="email" name="email" type="email" placeholder="you@university.edu" required />
+                </div>
+                <div>
+                  <label for="phone">Phone Number</label>
+                  <input id="phone" name="phone" type="tel" placeholder="03xx-xxxxxxx" required />
+                </div>
+              </div>
+            </section>
+
+            <!-- Step 2: Academic Info -->
+            <section class="step-pane hidden" data-step-pane="2">
+              <h3 style="margin:0 0 8px">Academic Information</h3>
+              <p class="helper">Program & Student ID</p>
+              <div class="row two">
+                <div>
+                  <label for="studentId">Student ID</label>
+                  <input id="studentId" name="studentId" placeholder="e.g. 25-XYZ-123" required />
+                </div>
+                <div>
+                  <label for="program">Program / Course of Study</label>
+                  <input id="program" name="program" placeholder="e.g. BS Computer Science" required />
+                </div>
+              </div>
+            </section>
+
+            <!-- Step 3: Account Credentials -->
+            <section class="step-pane hidden" data-step-pane="3">
+              <h3 style="margin:0 0 8px">Account Credentials</h3>
+              <p class="helper">Create your login details.</p>
+              <div class="row two">
+                <div>
+                  <label for="username">Username</label>
+                  <input id="username" name="username" placeholder="choose a unique username" required />
+                </div>
+                <div>
+                  <label for="regPassword">Password</label>
+                  <input id="regPassword" name="password" type="password" placeholder="••••••••" minlength="6" required />
+                </div>
+              </div>
+              <div class="row">
+                <div>
+                  <label for="confirmPassword">Confirm Password</label>
+                  <input id="confirmPassword" name="confirmPassword" type="password" placeholder="Re-enter password" minlength="6" required />
+                </div>
+              </div>
+              <p class="note">Note: Your password will be securely hashed in the database. For the initial credentials printout, the server will render it in plain text on the PDF only.</p>
+            </section>
+
+            <div id="regErrors" class="error"></div>
+
+            <div class="actions">
+              <button class="btn ghost" type="button" id="prevStep">Back</button>
+              <div style="flex:1"></div>
+              <button class="btn primary" type="button" id="nextStep">Next</button>
+              <button class="btn primary hidden" type="submit" id="submitRegistration">Submit Registration</button>
+              <button class="btn link" type="button" id="backToLogin">Back to Login</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Right: Highlights -->
+        <aside class="right-pane">
+          <h3>Welcome to the University Portal</h3>
+          <p>One secure gateway for students, instructors and admins. Built with modern, responsive UI and strong authentication.</p>
+          <div class="divider"></div>
+          <p class="hint">Tip: New here? Click <strong>New Student Registration</strong> to create your account. After submission you can print an official registration slip (PDF).</p>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Modal -->
+  <div class="modal-backdrop" id="successModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <span class="badge">Registration Successful</span>
+      <h3 id="modalTitle">Congratulations 🎉</h3>
+      <p>Your student account has been created. You can now return to the login page or print your official registration slip.</p>
+      <div id="modalUserSummary" class="helper" style="margin-bottom:12px"></div>
+      <div class="actions">
+        <button class="btn ghost" id="closeModal">Close</button>
+        <button class="btn primary" id="printRegistration">Print Registration Form</button>
+      </div>
+      <p class="note">The PDF will include your <em>Full Name</em>, <em>Student ID</em>, <em>Registered Email</em>, <em>Username</em>, <em>Password (plain text for first login)</em> and a timestamp.</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ====== Helpers ======
+    const $ = (sel, root=document) => root.querySelector(sel);
+    const $$ = (sel, root=document) => [...root.querySelectorAll(sel)];
+
+    function showToast(msg, type='info') {
+      const el = $('#toast');
+      el.textContent = msg;
+      el.style.borderColor = type==='error' ? 'rgba(239,68,68,.35)' : 'rgba(255,255,255,.12)';
+      el.classList.add('show');
+      setTimeout(()=>el.classList.remove('show'), 2600);
+    }
+
+    function setStepsUI(current) {
+      $$('.steps .step').forEach((s, i) => {
+        s.classList.toggle('active', i === current);
+        s.classList.toggle('done', i < current);
+      });
+      $$('.step-pane').forEach((pane, i) => pane.classList.toggle('hidden', i !== current));
+      // Buttons visibility
+      $('#prevStep').disabled = current === 0;
+      $('#nextStep').classList.toggle('hidden', current === 3);
+      $('#submitRegistration').classList.toggle('hidden', current !== 3);
+    }
+
+    function validateStep(step) {
+      const pane = $(`.step-pane[data-step-pane="${step}"]`);
+      const inputs = $$('input, select', pane);
+      let ok = true;
+      for (const input of inputs) {
+        if (!input.checkValidity() || (input.type==='select-one' && !input.value)) {
+          input.reportValidity();
+          ok = false; break;
+        }
+        if (input.id === 'confirmPassword') {
+          const p1 = $('#regPassword').value.trim();
+          const p2 = input.value.trim();
+          if (p1 !== p2) { ok = false; $('#regErrors').textContent = 'Passwords do not match.'; input.focus(); break; }
+        }
+      }
+      if (ok) { $('#regErrors').textContent = ''; }
+      return ok;
+    }
+
+    // ====== Tabs & Navigation ======
+    const loginForm = $('#loginForm');
+    const registerForm = $('#registerForm');
+    const tabLogin = $('#tab-login');
+    const tabRegister = $('#tab-register');
+
+    function switchTo(tab) {
+      const isLogin = tab === 'login';
+      tabLogin.classList.toggle('active', isLogin);
+      tabRegister.classList.toggle('active', !isLogin);
+      loginForm.classList.toggle('hidden', !isLogin);
+      registerForm.classList.toggle('hidden', isLogin);
+    }
+
+    $('#toRegister').addEventListener('click', () => switchTo('register'));
+    tabLogin.addEventListener('click', () => switchTo('login'));
+    tabRegister.addEventListener('click', () => switchTo('register'));
+    $('#backToLogin').addEventListener('click', () => switchTo('login'));
+
+    // ====== Login Submit ======
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const identifier = $('#loginId').value.trim();
+      const password = $('#loginPassword').value;
+      const role = $('input[name="role"]:checked').value;
+      $('#loginError').textContent = '';
+
+      if (!identifier || !password) {
+        $('#loginError').textContent = 'Please enter both identifier and password.';
+        return;
+      }
+
+      // In the login form submit handler, around line 390-410
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier, password, role })
+        });
+      
+        if (!res.ok) throw new Error('Invalid credentials');
+      
+        const data = await res.json();
+      
+        // Save user info in localStorage - Fixed
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('user', JSON.stringify(data.result)); // Store complete user object
+        localStorage.setItem('role', data.result.role); // Use result.role instead of data.role
+        localStorage.setItem('identifier', data.result.email);
+      
+        showToast('Login successful. Redirecting…');
+      
+        // Redirect based on role - Fixed
+        if (data.result.role === 'student') {
+          window.location.href = '/student_dashboard.html';
+        } else if (data.result.role === 'instructor') {
+          window.location.href = '/instructor_dashboard.html';
+        } else if (data.result.role === 'admin') {
+          window.location.href = '/admin_dashboard.html';
+        } else {
+          throw new Error('Unknown role');
+        }
+      
+      } catch (err) {
+        document.querySelector('#loginError').textContent = err.message || 'Login failed';
+        showToast('Login failed', 'error');
+      }
+
+});
+
+
+    // ====== Registration Multi-step ======
+    let currentStep = 0;
+    setStepsUI(currentStep);
+
+    $('#prevStep').addEventListener('click', () => {
+      currentStep = Math.max(0, currentStep - 1);
+      setStepsUI(currentStep);
+    });
+
+    $('#nextStep').addEventListener('click', () => {
+      if (!validateStep(currentStep)) return;
+      currentStep = Math.min(3, currentStep + 1);
+      setStepsUI(currentStep);
+    });
+
+    // Save last submitted user to use for PDF
+    let lastRegisteredUser = null;
+
+    registerForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!validateStep(3)) return;
+
+      const payload = {
+        role: 'student',
+        fullName: $('#fullName').value.trim(),
+        dob: $('#dob').value,
+        gender: $('#gender').value,
+        email: $('#email').value.trim(),
+        phone: $('#phone').value.trim(),
+        studentId: $('#studentId').value.trim(),
+        program: $('#program').value.trim(),
+        username: $('#username').value.trim(),
+        password: $('#regPassword').value // NOTE: server must hash this before storing
+      };
+
+      try {
+        // BACKEND: implement POST /api/students/register
+        const res = await fetch('/api/students/register', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          const t = await res.text();
+          throw new Error(t || 'Registration failed');
+        }
+        const data = await res.json().catch(()=>({}));
+        // Expect backend to return at least { userId }.
+        // Optionally return { username, studentId, email, fullName }.
+        // Change this line:
+        lastRegisteredUser = {
+          userId: data.userId || data.id || null,  // Remove data.user?.userId
+          username: payload.username,
+          fullName: payload.fullName,
+          studentId: payload.studentId,
+          email: payload.email,
+          passwordPlain: payload.password
+        };
+        showSuccessModal();
+        registerForm.reset();
+        currentStep = 0; setStepsUI(currentStep);
+      } catch (err) {
+        $('#regErrors').textContent = err.message || 'Something went wrong.';
+        showToast('Registration failed', 'error');
+      }
+    });
+
+    // ====== Success Modal & PDF ======
+    function showSuccessModal() {
+      const modal = $('#successModal');
+      const sum = $('#modalUserSummary');
+      if (lastRegisteredUser) {
+        sum.innerHTML = `<strong>${lastRegisteredUser.fullName}</strong> — ID: <strong>${lastRegisteredUser.studentId}</strong><br/>`+
+                        `Username: <strong>${lastRegisteredUser.username}</strong> | Password: <strong>${lastRegisteredUser.passwordPlain}</strong>`;
+      } else {
+        sum.textContent = '';
+      }
+      modal.style.display = 'grid';
+    }
+
+    $('#closeModal').addEventListener('click', () => {
+      $('#successModal').style.display = 'none';
+      switchTo('login');
+    });
+
+    // Print Registration PDF: triggers backend generation & download
+    $('#printRegistration').addEventListener('click', async () => {
+      if (!lastRegisteredUser || !lastRegisteredUser.userId) {
+        showToast('Missing user ID for PDF. Please contact support.', 'error');
+        return;
+      }
+
+      const button = $('#printRegistration');
+      const originalText = button.textContent;
+      button.textContent = 'Generating...';
+      button.disabled = true;
+
+      try {
+        // BACKEND: implement GET /api/students/registration-pdf?userId=...
+        // This should return application/pdf with Content-Disposition: attachment; filename="RegistrationSlip.pdf"
+        const url = `/api/students/registration-pdf?userId=${encodeURIComponent(lastRegisteredUser.userId)}`;
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+          // Try to get a more specific error message from the server
+          const errorData = await response.json().catch(() => ({ message: `Failed to generate PDF. Server responded with status ${response.status}` }));
+          throw new Error(errorData.message || 'Server error');
+        }
+
+        const blob = await response.blob();
+
+        // Check if the server sent a PDF
+        if (blob.type !== 'application/pdf') {
+          throw new Error('Server did not return a PDF file.');
+        }
+
+        // Create a temporary URL for the blob and trigger download
+        const blobUrl = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = blobUrl;
+        a.download = `RegistrationSlip-${lastRegisteredUser.studentId}.pdf`; // Suggest a filename
+        document.body.appendChild(a); a.click(); a.remove();
+        window.URL.revokeObjectURL(blobUrl);
+
+        showToast('PDF download started.');
+      } catch (err) {
+        console.error('PDF Print Error:', err);
+        showToast(err.message || 'Unable to download PDF', 'error');
+      } finally {
+        button.textContent = originalText;
+        button.disabled = false;
+      }
+    });
+
+    // Initialize default tab state if user clicks secondary button
+    document.addEventListener('DOMContentLoaded', ()=>{
+      // (Optional) prefill demo on localhost
+      // $('#loginId').value = 'jdoe'; $('#loginPassword').value = 'secret123';
+    });
+  </script>
+</body>
+</html>
